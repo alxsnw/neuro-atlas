@@ -26,7 +26,8 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 function CultureNode({ data }: NodeProps) {
-  const color = TYPE_COLORS[data.type as string] || "#6b6b80";
+  const d = data as { title: string; creator: string; type: string; note?: string; tags?: string[] };
+  const color = TYPE_COLORS[d.type] || "#6b6b80";
   return (
     <div
       className="rounded-xl border px-4 py-3 min-w-[140px] backdrop-blur-sm cursor-pointer hover:border-accent/50 transition-colors"
@@ -42,13 +43,13 @@ function CultureNode({ data }: NodeProps) {
           style={{ background: color }}
         />
         <span className="text-xs font-mono uppercase tracking-wider" style={{ color }}>
-          {data.type}
+          {d.type}
         </span>
       </div>
       <div className="text-sm font-medium text-foreground mt-1 truncate max-w-[160px]">
-        {data.title}
+        {d.title}
       </div>
-      <div className="text-xs text-muted truncate max-w-[160px]">{data.creator}</div>
+      <div className="text-xs text-muted truncate max-w-[160px]">{d.creator}</div>
       <Handle
         type="source"
         position={Position.Bottom}
@@ -67,8 +68,8 @@ export default function AtlasPage() {
   const [loading, setLoading] = useState(true);
   const [insightOpen, setInsightOpen] = useState(false);
 
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<any>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<any>([]);
 
   useEffect(() => {
     const storedAnalysis = localStorage.getItem("neuro-atlas-analysis");
@@ -90,7 +91,7 @@ export default function AtlasPage() {
     const centerY = 0;
     const radius = 250;
 
-    const flowNodes: Node[] = items.map((item, i) => {
+    const flowNodes = items.map((item, i) => {
       const angle = (2 * Math.PI * i) / items.length - Math.PI / 2;
       const x = centerX + radius * Math.cos(angle);
       const y = centerY + radius * Math.sin(angle);
@@ -109,7 +110,7 @@ export default function AtlasPage() {
       };
     });
 
-    const flowEdges: Edge[] = analysis.connections.map((conn, i) => {
+    const flowEdges = analysis.connections.map((conn, i) => {
       const sourceItem = items.find(
         (item) => item.title === conn.source,
       );

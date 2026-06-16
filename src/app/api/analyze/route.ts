@@ -1,10 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
 import type { CultureItem, AnalysisResult } from "@/types";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 const SYSTEM_PROMPT = `You are a cultural analysis engine. Given a list of cultural items (films, books, albums, songs) that a person considers formative, analyze them and return a structured JSON response.
 
@@ -40,6 +35,16 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
+
+    if (!process.env.OPENAI_API_KEY) {
+      return NextResponse.json(
+        { error: "OpenAI API key is not configured" },
+        { status: 500 },
+      );
+    }
+
+    const { default: OpenAI } = await import("openai");
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",
